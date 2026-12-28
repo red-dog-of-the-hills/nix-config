@@ -16,7 +16,7 @@
   };
 
   outputs =
-    { nixpkgs, nixos-wsl, ... }:
+    { nixpkgs, nixos-wsl, home-manager, ... }:
     let
       fromEnv =
         name:
@@ -39,6 +39,29 @@
           ./nixos/configuration.nix
         ];
       };
+
+      homeConfigurations.default = home-manager.lib.homeManagerConfiguration {
+        pkgs = nixpkgs.legacyPackages.${builtins.currentSystem};
+        extraSpecialArgs = {
+          inherit username;
+          homeDirectory = fromEnv "NIX_HOME_DIRECTORY";
+        };
+        modules = [
+          ./home
+          (
+            { pkgs, lib, ... }:
+            {
+              targets.genericLinux.enable = lib.mkDefault (
+                pkgs.stdenv.hostPlatform.isLinux && !builtins.pathExists /etc/NIXOS
+              );
+            }
+          )
+        ];
+      };
+
+      packages = nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-linux" "aarch64-darwin" ] (system: {
+        inherit (home-manager.packages.${system}) home-manager;
+      });
 
       formatter.x86_64-linux = pkgs.nixfmt-tree;
 
