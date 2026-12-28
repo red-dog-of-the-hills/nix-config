@@ -1,0 +1,68 @@
+[project]
+name = "nix-config"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "black>=26.12.0",
+  "go-task-bin>=3.55.0",
+  "pyrefly>=1.5.3",
+  "ruff>=0.17.8",
+  "shellcheck-py>=0.12.0.1",
+]
+
+[tool.black]
+line-length = 88
+target-version = ["py314"]
+
+[tool.pyrefly]
+min-severity = "warn"
+python-version = "3.14.0"
+infer-with-first-use = false
+
+[tool.ruff]
+line-length = 88
+target-version = "py314"
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.ruff.lint]
+select = [
+  "A",
+  "ANN",
+  "ARG",
+  "B",
+  "C4",
+  "D",
+  "E",
+  "F",
+  "G",
+  "I",
+  "PIE",
+  "RUF",
+  "S",
+  "SIM",
+  "TC",
+  "UP",
+]
+
+ignore = [
+  "D100",
+  "D101",
+  "D102",
+  "D103",
+  "D104",
+  "D105",
+  "D106",
+  "D107",
+  "S603",
+  "S607",
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"

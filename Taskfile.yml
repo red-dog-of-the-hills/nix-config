@@ -1,0 +1,44 @@
+version: "3"
+
+env:
+  NIX_USERNAME: dummy
+  NIX_HOSTNAME: dummy
+
+tasks:
+  default:
+    desc: List available tasks
+    cmd: task --list
+    silent: true
+
+  format-check:
+    desc: Check formatting
+    cmds:
+      - ruff format --check .
+      - black --check .
+      - nix fmt -- --ci
+
+  format:
+    desc: Auto-format code
+    cmds:
+      - ruff format .
+      - black .
+      - nix fmt
+
+  lint-check:
+    desc: Check lint
+    cmds:
+      - ruff check .
+      - nix develop -c statix check .
+      - nix develop -c deadnix --fail .
+      - nix flake check --impure --no-update-lock-file
+
+  type-check:
+    desc: Check typing
+    cmd: pyrefly check
+
+  verify:
+    desc: Full verification
+    cmds:
+      - task: format-check
+      - task: lint-check
+      - task: type-check
