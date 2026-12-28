@@ -151,6 +151,12 @@ class SystemSetup:
     def get_params(self) -> SystemParams:
         return SystemParams(user=self.get_user(), host=self.get_host())
 
+    def upgrade(self) -> None:
+        # As the invoking user, so flake.lock doesn't become root-owned.
+        prefix = ("sudo", "-H", "-u", self.current_user)
+
+        run([*prefix, *NIX, "flake", "update", "--flake", str(REPO_ROOT / "system")])
+
     def rebuild(self, params: SystemParams) -> None:
         env = os.environ | {
             "NIX_USERNAME": params.user.target,
@@ -158,7 +164,13 @@ class SystemSetup:
         }
 
         run(
-            ["nixos-rebuild", "boot", "--impure", "--flake", f"{REPO_ROOT}#wsl"],
+            [
+                "nixos-rebuild",
+                "boot",
+                "--impure",
+                "--flake",
+                f"{REPO_ROOT / "system"}#wsl",
+            ],
             env=env,
         )
 
@@ -181,8 +193,7 @@ class SystemSetup:
         user_changed = params.user.changed
 
         if upgrade:
-            # As the invoking user, so flake.lock doesn't become root-owned.
-            upgrade_versions(["sudo", "-H", "-u", self.current_user])
+            self.upgrade()
 
         self.rebuild(params)
         self.post_install(logout=user_changed)
@@ -197,6 +208,9 @@ class UserSetup:
         if shutil.which("nix") is None:
             raise BootstrapError("Error: install Nix first")
 
+    def upgrade(self) -> None:
+        run([*NIX, "flake", "update", "--flake", str(REPO_ROOT / "user")])
+
     def switch(self) -> None:
         env = os.environ | {
             "NIX_USERNAME": pwd.getpwuid(os.getuid()).pw_name,
@@ -207,7 +221,7 @@ class UserSetup:
             [
                 *NIX,
                 "run",
-                f"{REPO_ROOT}#home-manager",
+                f"{REPO_ROOT / "user"}#home-manager",
                 "--",
                 "switch",
                 "--extra-experimental-features",
@@ -216,7 +230,7 @@ class UserSetup:
                 "-b",
                 "bak",
                 "--flake",
-                f"{REPO_ROOT}#default",
+                f"{REPO_ROOT / "user"}#default",
             ],
             env=env,
         )
