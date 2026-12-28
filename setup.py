@@ -92,10 +92,6 @@ def run(command: Sequence[str], env: dict[str, str] | None = None) -> None:
         ) from e
 
 
-def upgrade_versions(prefix: Sequence[str] = ()) -> None:
-    run([*prefix, *NIX, "flake", "update", "--flake", str(REPO_ROOT)])
-
-
 class SystemSetup:
     DEFAULT_DISTRO = "<distro-name>"
 
@@ -169,7 +165,7 @@ class SystemSetup:
                 "boot",
                 "--impure",
                 "--flake",
-                f"{REPO_ROOT / "system"}#wsl",
+                f"{REPO_ROOT / 'system'}#wsl",
             ],
             env=env,
         )
@@ -221,7 +217,7 @@ class UserSetup:
             [
                 *NIX,
                 "run",
-                f"{REPO_ROOT / "user"}#home-manager",
+                f"{REPO_ROOT / 'user'}#home-manager",
                 "--",
                 "switch",
                 "--extra-experimental-features",
@@ -230,7 +226,7 @@ class UserSetup:
                 "-b",
                 "bak",
                 "--flake",
-                f"{REPO_ROOT / "user"}#default",
+                f"{REPO_ROOT / 'user'}#default",
             ],
             env=env,
         )
@@ -239,7 +235,7 @@ class UserSetup:
         self.validate()
 
         if upgrade:
-            upgrade_versions()
+            self.upgrade()
 
         self.switch()
 
