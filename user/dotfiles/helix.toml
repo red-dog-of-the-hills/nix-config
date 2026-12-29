@@ -1,0 +1,8 @@
+#
+# ~/.config/helix/config.toml
+#
+
+theme = "rose_pine"
+
+[editor.cursor-shape]
+insert = "bar"

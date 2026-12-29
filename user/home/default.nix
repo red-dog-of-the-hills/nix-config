@@ -1,7 +1,12 @@
 { username, homeDirectory, ... }:
 
 {
-  imports = [ ./git.nix ];
+  imports = [
+    ./bash.nix
+    ./fish.nix
+    ./git.nix
+    ./shell.nix
+  ];
 
   home = {
     inherit username homeDirectory;
