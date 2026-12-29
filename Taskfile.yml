@@ -3,6 +3,7 @@ version: "3"
 env:
   NIX_USERNAME: dummy
   NIX_HOSTNAME: dummy
+  NIX_HOME_DIRECTORY: /home/dummy
 
 tasks:
   default:
@@ -30,7 +31,9 @@ tasks:
       - ruff check .
       - nix develop -c statix check .
       - nix develop -c deadnix --fail .
-      - nix flake check --impure --no-update-lock-file
+      - nix flake check --no-update-lock-file
+      - nix flake check ./system --impure --no-update-lock-file
+      - nix eval ./user#homeConfigurations.default.activationPackage.drvPath --impure --raw --no-update-lock-file
 
   type-check:
     desc: Check typing

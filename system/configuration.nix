@@ -12,15 +12,8 @@
   networking.hostName = hostname;
 
   environment.systemPackages = with pkgs; [
-    curl
     git
-    gnupg
-    less
-    openssh
     python3
-    unzip
-    util-linux
-    wget
   ];
 
   nix.settings.experimental-features = [

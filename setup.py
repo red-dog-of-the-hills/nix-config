@@ -2,7 +2,9 @@
 
 import argparse
 import os
+import pwd
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -14,6 +16,8 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
 
 REPO_ROOT = Path(__file__).resolve().parent
+
+NIX = ("nix", "--extra-experimental-features", "nix-command flakes")
 
 
 class BootstrapError(Exception):
@@ -144,20 +148,10 @@ class SystemSetup:
         return SystemParams(user=self.get_user(), host=self.get_host())
 
     def upgrade(self) -> None:
-        prefix = ["sudo", "-H", "-u", self.current_user]
+        # As the invoking user, so flake.lock doesn't become root-owned.
+        prefix = ("sudo", "-H", "-u", self.current_user)
 
-        run(
-            [
-                *prefix,
-                "nix",
-                "--extra-experimental-features",
-                "nix-command flakes",
-                "flake",
-                "update",
-                "--flake",
-                str(REPO_ROOT),
-            ]
-        )
+        run([*prefix, *NIX, "flake", "update", "--flake", str(REPO_ROOT / "system")])
 
     def rebuild(self, params: SystemParams) -> None:
         env = os.environ | {
@@ -166,7 +160,13 @@ class SystemSetup:
         }
 
         run(
-            ["nixos-rebuild", "boot", "--impure", "--flake", f"{REPO_ROOT}#wsl"],
+            [
+                "nixos-rebuild",
+                "boot",
+                "--impure",
+                "--flake",
+                f"{REPO_ROOT / 'system'}#wsl",
+            ],
             env=env,
         )
 
@@ -195,6 +195,51 @@ class SystemSetup:
         self.post_install(logout=user_changed)
 
 
+class UserSetup:
+    @staticmethod
+    def validate() -> None:
+        if os.geteuid() == 0:
+            raise BootstrapError("Error: run --user without sudo")
+
+        if shutil.which("nix") is None:
+            raise BootstrapError("Error: install Nix first")
+
+    def upgrade(self) -> None:
+        run([*NIX, "flake", "update", "--flake", str(REPO_ROOT / "user")])
+
+    def switch(self) -> None:
+        env = os.environ | {
+            "NIX_USERNAME": pwd.getpwuid(os.getuid()).pw_name,
+            "NIX_HOME_DIRECTORY": str(Path.home()),
+        }
+
+        run(
+            [
+                *NIX,
+                "run",
+                f"{REPO_ROOT / 'user'}#home-manager",
+                "--",
+                "switch",
+                "--extra-experimental-features",
+                "nix-command flakes",
+                "--impure",
+                "-b",
+                "bak",
+                "--flake",
+                f"{REPO_ROOT / 'user'}#default",
+            ],
+            env=env,
+        )
+
+    def run(self, upgrade: bool) -> None:
+        self.validate()
+
+        if upgrade:
+            self.upgrade()
+
+        self.switch()
+
+
 def parse_args() -> Args:
     parser = argparse.ArgumentParser(
         description="Bootstrap a NixOS installation or a user environment"
@@ -216,18 +261,11 @@ def parse_args() -> Args:
     return Args(system=args.system, upgrade=args.upgrade)
 
 
-def setup_user() -> None:
-    raise NotImplementedError
-
-
 def main() -> None:
     args = parse_args()
 
-    if args.system:
-        handler = SystemSetup()
-        handler.run(upgrade=args.upgrade)
-    else:
-        setup_user()
+    handler = SystemSetup() if args.system else UserSetup()
+    handler.run(upgrade=args.upgrade)
 
 
 if __name__ == "__main__":
