@@ -27,7 +27,7 @@ def run(
             f"Error: {' '.join(command)} failed with exit code {e.returncode}"
         ) from e
 
-    return result.stdout.strip() or None
+    return result.stdout.strip() or None if output else None
 
 
 class Setup(ABC):
