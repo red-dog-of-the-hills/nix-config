@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-env
       - name: Check Formatting
-        run: uv run task format-check
+        run: nix develop -c task format-check
 
   Lint-Check:
     name: Linting
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-env
       - name: Check Lint
-        run: uv run task lint-check
+        run: nix develop -c task lint-check
 
   Type-Check:
     name: Type Checking
@@ -39,4 +39,4 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-env
       - name: Run Type Checker
-        run: uv run task type-check
+        run: nix develop -c task type-check
