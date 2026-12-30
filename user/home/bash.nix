@@ -1,5 +1,11 @@
-_:
+{ lib, ... }:
 
+let
+  completionsDir = ../dotfiles/bash/completions;
+  completions = lib.filterAttrs (name: type: type == "regular" && lib.hasSuffix ".bash" name) (
+    builtins.readDir completionsDir
+  );
+in
 {
   programs.bash = {
     enable = true;
@@ -9,19 +15,20 @@ _:
       "erasedups"
     ];
 
-    profileExtra = ''
-      export GPG_TTY=$(tty)
-    '';
-
-    initExtra = ''
-      ${builtins.readFile ../dotfiles/functions.bash}
-
-      # Write history after every command.
-      PROMPT_COMMAND="history -a''${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
-
-      # Restore the default cursor after each prompt.
-      __restore_cursor() { printf '\e[0 q'; }
-      PROMPT_COMMAND="$PROMPT_COMMAND;__restore_cursor"
-    '';
+    initExtra = lib.mkMerge [
+      (lib.mkOrder 50 (builtins.readFile ../dotfiles/bash/init.bash))
+      (builtins.readFile ../dotfiles/bash/post.bash)
+    ];
   };
+
+  home.file = {
+    ".bash_functions".source = ../dotfiles/bash/functions.bash;
+  };
+
+  xdg.dataFile = lib.mapAttrs' (
+    name: _:
+    lib.nameValuePair "bash-completion/completions/${lib.removeSuffix ".bash" name}" {
+      source = completionsDir + "/${name}";
+    }
+  ) completions;
 }

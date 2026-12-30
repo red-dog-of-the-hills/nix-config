@@ -4,6 +4,8 @@ env:
   NIX_USERNAME: dummy
   NIX_HOSTNAME: dummy
   NIX_HOME_DIRECTORY: /home/dummy
+  GIT_USER: dummy
+  GIT_EMAIL: dummy
 
 tasks:
   default:
