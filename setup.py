@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 
 import argparse
+import logging
 import sys
 from dataclasses import dataclass
 
-from lib import SetupError, SystemSetup, UserSetup
+from lib import SetupError, SystemHandler, UserHandler
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -37,7 +40,7 @@ def parse_args() -> CLIArgs:
 def main() -> None:
     args = parse_args()
 
-    handler = SystemSetup() if args.system else UserSetup()
+    handler = SystemHandler() if args.system else UserHandler()
     handler(upgrade=args.upgrade)
 
 
@@ -45,6 +48,6 @@ if __name__ == "__main__":
     try:
         main()
     except SetupError as e:
-        sys.exit(str(e))
+        sys.exit(f"Error: {e}")
     except KeyboardInterrupt, EOFError:
         sys.exit("Cancelled")

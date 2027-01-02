@@ -1,50 +1,66 @@
+import logging
 import os
 import socket
 from dataclasses import dataclass
-from functools import cached_property
-from typing import TYPE_CHECKING, ClassVar, override
+from typing import TYPE_CHECKING, override
 
-from .base import Setup, SetupError
-from .inputs import Param, ask
+from . import utils
+from .handler import BaseHandler
+from .inputs import Input, ask
 
 if TYPE_CHECKING:
     from pathlib import Path
 
+logger = logging.getLogger(__name__)
+
 
 @dataclass(frozen=True)
 class SystemParams:
-    user: Param
-    host: Param
+    user: Input
+    host: Input
 
 
-class SystemSetup(Setup):
+class SystemHandler(BaseHandler[SystemParams]):
     DEFAULT_DISTRO = "<distro-name>"
 
     USERNAME_PATTERN = r"[a-z_][a-z0-9_-]*"
     HOSTNAME_PATTERN = r"[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?"
 
-    INVALID_USERNAMES: ClassVar[set[str]] = {"root"}
-
-    @override
-    def validate(self) -> None:
-        if not self.is_nix_os():
-            raise SetupError("Error: can only bootstrap a NixOS installation")
-
-        if not self.is_root():
-            raise SetupError("Error: run with sudo")
-
-        if self.current_user in self.INVALID_USERNAMES:
-            raise SetupError("Error: run with sudo from a normal user account")
-
-    @property
-    @override
-    def prefix(self) -> tuple[str, ...]:
-        return ("sudo", "-H", "-u", self.current_user)
+    ROOT = "root"
 
     @property
     @override
     def flake(self) -> Path:
         return self.REPO_ROOT / "system"
+
+    @override
+    def validate(self) -> None:
+        if not utils.is_nix_os():
+            raise utils.SetupError("Can only bootstrap a NixOS installation")
+
+        if not utils.is_root() or self.current_user == self.ROOT:
+            raise utils.SetupError("Run with sudo from a normal user account")
+
+    def get_user(self) -> Input:
+        current = self.current_user
+        target = ask(
+            "Username",
+            current,
+            pattern=self.USERNAME_PATTERN,
+            unacceptable={self.ROOT},
+        )
+
+        return Input(label="User", current=current, target=target).confirmed()
+
+    def get_host(self) -> Input:
+        current = socket.gethostname()
+        target = ask("Hostname", current, pattern=self.HOSTNAME_PATTERN)
+
+        return Input(label="Host", current=current, target=target).confirmed()
+
+    @override
+    def get_inputs(self) -> SystemParams:
+        return SystemParams(user=self.get_user(), host=self.get_host())
 
     @property
     @override
@@ -57,44 +73,22 @@ class SystemSetup(Setup):
             f"{self.flake}#wsl",
         )
 
-    def get_user(self) -> Param:
-        current = self.current_user
-        target = ask(
-            "Username",
-            current,
-            pattern=self.USERNAME_PATTERN,
-            unacceptable=self.INVALID_USERNAMES,
-        )
-
-        return Param(label="User", current=current, target=target).confirmed()
-
-    def get_host(self) -> Param:
-        current = socket.gethostname()
-        target = ask("Hostname", current, pattern=self.HOSTNAME_PATTERN)
-
-        return Param(label="Host", current=current, target=target).confirmed()
-
-    @cached_property
-    def params(self) -> SystemParams:
-        return SystemParams(user=self.get_user(), host=self.get_host())
-
-    @property
     @override
-    def env(self) -> dict[str, str]:
+    def load_env(self, inputs: SystemParams) -> dict[str, str]:
         return {
-            "NIX_USERNAME": self.params.user.target,
-            "NIX_HOSTNAME": self.params.host.target,
+            "NIX_USERNAME": inputs.user.target,
+            "NIX_HOSTNAME": inputs.host.target,
         }
 
     @override
-    def post_install(self) -> None:
+    def post_install(self, inputs: SystemParams) -> None:
         distro = os.environ.get("WSL_DISTRO_NAME", self.DEFAULT_DISTRO)
 
-        print("Done. Now exit, and run these in PowerShell:")
-        print(f"  wsl -t {distro}")
+        logger.info("Done. Now exit, and run these in PowerShell:")
+        logger.info("wsl -t %s", distro)
 
-        if self.params.user.changed:
-            print(f"  wsl -d {distro} --user root exit")
-            print(f"  wsl -t {distro}")
+        if inputs.user.changed:
+            logger.info("wsl -d %s --user root exit", distro)
+            logger.info("wsl -t %s", distro)
 
-        print(f"  wsl -d {distro}")
+        logger.info("wsl -d %s", distro)

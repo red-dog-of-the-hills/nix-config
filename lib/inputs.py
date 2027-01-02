@@ -1,11 +1,14 @@
+import logging
 import re
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING
 
-from .base import SetupError
+from .utils import SetupError
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
+
+logger = logging.getLogger(__name__)
 
 
 def ask(
@@ -17,18 +20,18 @@ def ask(
     unacceptable = unacceptable or set()
 
     while True:
-        value = input(f"{label} [{default}]: ").strip() or default
+        value = input(f"{label} [{default or ""}]: ").strip() or default
 
         if value is None:
-            print(f"Invalid {label.lower()}: {value}")
+            logger.error("Must supply a value for %s", label.lower())
             continue
 
         if pattern and re.fullmatch(pattern, value) is None:
-            print(f"Invalid {label.lower()}: {value}")
+            logger.error("Invalid %s: %s", label.lower(), value)
             continue
 
         if value in unacceptable:
-            print(f"Invalid {label.lower()}: {value}")
+            logger.error("Invalid %s: %s", label.lower(), value)
             continue
 
         return value
@@ -39,7 +42,7 @@ def confirm(question: str) -> bool:
 
 
 @dataclass(frozen=True)
-class Param:
+class Input:
     label: str
     current: str | None
     target: str
@@ -48,9 +51,10 @@ class Param:
     def changed(self) -> bool:
         return self.target != self.current
 
-    def confirmed(self) -> Self:
+    def confirmed(self) -> Input:
         if self.changed and not confirm(
-            f"Change the {self.label.lower()} from {self.current} to {self.target}?"
+            f"Change {self.label.lower()} from "
+            f"{self.current or "null"} to {self.target}?"
         ):
             raise SetupError("Error: cancelled by user")
 
