@@ -8,7 +8,7 @@ from .utils import SetupError
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-logger = logging.getLogger()
+logger = logging.getLogger(__name__)
 
 
 def ask(
@@ -56,6 +56,6 @@ class Input:
             f"Change {self.label.lower()} from "
             f"{self.current or 'null'} to {self.target}?"
         ):
-            raise SetupError("Error: cancelled by user")
+            raise SetupError("Cancelled by user")
 
         return self

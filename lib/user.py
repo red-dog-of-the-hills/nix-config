@@ -8,7 +8,7 @@ from .git import get_config as get_git_config
 from .handler import BaseHandler
 from .inputs import Input, ask
 
-logger = logging.getLogger()
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)

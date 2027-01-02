@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from lib import SetupError, SystemHandler, UserHandler
 
-logger = logging.getLogger()
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)

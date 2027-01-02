@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-logger = logging.getLogger()
+logger = logging.getLogger(__name__)
 
 
 class SetupError(Exception):
@@ -31,11 +31,9 @@ def run(
             command, env=env, check=True, capture_output=output, text=output
         )
     except OSError as e:
-        raise SetupError(f"Error: could not run {command[0]}: {e.strerror}") from e
+        raise SetupError(f"Could not run {command[0]}: {e.strerror}") from e
     except subprocess.CalledProcessError as e:
-        raise SetupError(
-            f"Error: {cmd_str} failed with exit code {e.returncode}"
-        ) from e
+        raise SetupError(f"{cmd_str} failed with exit code {e.returncode}") from e
 
     if output:
         return result.stdout.strip() or None

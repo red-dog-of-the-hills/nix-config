@@ -11,7 +11,7 @@ from .inputs import Input, ask
 if TYPE_CHECKING:
     from pathlib import Path
 
-logger = logging.getLogger()
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -85,10 +85,10 @@ class SystemHandler(BaseHandler[SystemParams]):
         distro = os.environ.get("WSL_DISTRO_NAME", self.DEFAULT_DISTRO)
 
         logger.info("Done. Now exit, and run these in PowerShell:")
-        logger.info("wsl -t %s", distro)
+        print(f"    wsl -t {distro}")
 
         if inputs.user.changed:
-            logger.info("wsl -d %s --user root exit", distro)
-            logger.info("wsl -t %s", distro)
+            print(f"    wsl -d {distro} --user root exit")
+            print(f"    wsl -t {distro}")
 
-        logger.info("wsl -d %s", distro)
+        print(f"    wsl -d {distro}", distro)
