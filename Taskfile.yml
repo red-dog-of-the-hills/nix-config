@@ -4,6 +4,8 @@ env:
   NIX_USERNAME: dummy
   NIX_HOSTNAME: dummy
   NIX_HOME_DIRECTORY: /home/dummy
+  GIT_USER: dummy
+  GIT_EMAIL: dummy
 
 tasks:
   default:
@@ -14,30 +16,30 @@ tasks:
   format-check:
     desc: Check formatting
     cmds:
-      - ruff format --check .
-      - black --check .
+      - uv run ruff format --check .
+      - uv run black --check .
       - nix fmt -- --ci
 
   format:
     desc: Auto-format code
     cmds:
-      - ruff format .
-      - black .
+      - uv run ruff format .
+      - uv run black .
       - nix fmt
 
   lint-check:
     desc: Check lint
     cmds:
-      - ruff check .
-      - nix develop -c statix check .
-      - nix develop -c deadnix --fail .
+      - uv run ruff check .
+      - statix check .
+      - deadnix --fail .
       - nix flake check --no-update-lock-file
       - nix flake check ./system --impure --no-update-lock-file
       - nix eval ./user#homeConfigurations.default.activationPackage.drvPath --impure --raw --no-update-lock-file
 
   type-check:
     desc: Check typing
-    cmd: pyrefly check
+    cmd: uv run pyrefly check
 
   verify:
     desc: Full verification

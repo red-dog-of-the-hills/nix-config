@@ -16,8 +16,11 @@
       devShells.x86_64-linux.default = pkgs.mkShellNoCC {
         packages = with pkgs; [
           deadnix
+          fish
+          go-task
           nil
           nixfmt
+          shellcheck
           statix
         ];
       };

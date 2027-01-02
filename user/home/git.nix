@@ -1,4 +1,4 @@
-_:
+{ requiredEnv, ... }:
 
 {
   programs.git = {
@@ -6,16 +6,19 @@ _:
 
     settings = {
       user = {
-        name = "Red Dog of the Hills";
-        email = "230697980+red-dog-of-the-hills@users.noreply.github.com";
+        name = requiredEnv "GIT_USER";
+        email = requiredEnv "GIT_EMAIL";
+      };
+
+      core = {
+        autocrlf = "input";
+        pager = "cat";
       };
 
       init.defaultBranch = "main";
       pull.rebase = true;
       rebase.autostash = true;
       fetch.prune = true;
-      core.autocrlf = "input";
-      core.pager = "cat";
       color.ui = "auto";
       diff.colormoved = "zebra";
       merge.conflictstyle = "zdiff3";

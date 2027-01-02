@@ -12,23 +12,11 @@
 
   outputs =
     { nixpkgs, home-manager, ... }:
-    let
-      fromEnv =
-        name:
-        let
-          value = builtins.getEnv name;
-        in
-        if value == "" then throw "${name} is not set. Run setup.py." else value;
 
-      username = fromEnv "NIX_USERNAME";
-    in
     {
       homeConfigurations.default = home-manager.lib.homeManagerConfiguration {
         pkgs = nixpkgs.legacyPackages.${builtins.currentSystem};
-        extraSpecialArgs = {
-          inherit username;
-          homeDirectory = fromEnv "NIX_HOME_DIRECTORY";
-        };
+
         modules = [
           ./home
           (
