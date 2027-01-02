@@ -8,7 +8,7 @@ from .utils import SetupError
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger()
 
 
 def ask(
@@ -20,7 +20,7 @@ def ask(
     unacceptable = unacceptable or set()
 
     while True:
-        value = input(f"{label} [{default or ""}]: ").strip() or default
+        value = input(f"{label} [{default or ''}]: ").strip() or default
 
         if value is None:
             logger.error("Must supply a value for %s", label.lower())
@@ -54,7 +54,7 @@ class Input:
     def confirmed(self) -> Input:
         if self.changed and not confirm(
             f"Change {self.label.lower()} from "
-            f"{self.current or "null"} to {self.target}?"
+            f"{self.current or 'null'} to {self.target}?"
         ):
             raise SetupError("Error: cancelled by user")
 

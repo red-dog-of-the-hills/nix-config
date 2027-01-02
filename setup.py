@@ -7,13 +7,17 @@ from dataclasses import dataclass
 
 from lib import SetupError, SystemHandler, UserHandler
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger()
 
 
 @dataclass(frozen=True)
 class CLIArgs:
     system: bool
     upgrade: bool
+
+
+def configure_logging() -> None:
+    logging.basicConfig(level=logging.INFO, format="[%(levelname)s] %(message)s")
 
 
 def parse_args() -> CLIArgs:
@@ -38,6 +42,7 @@ def parse_args() -> CLIArgs:
 
 
 def main() -> None:
+    configure_logging()
     args = parse_args()
 
     handler = SystemHandler() if args.system else UserHandler()
@@ -48,6 +53,6 @@ if __name__ == "__main__":
     try:
         main()
     except SetupError as e:
-        sys.exit(f"Error: {e}")
+        sys.exit(f"[Error] {e}")
     except KeyboardInterrupt, EOFError:
         sys.exit("Cancelled")

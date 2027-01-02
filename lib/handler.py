@@ -5,7 +5,7 @@ from pathlib import Path
 
 from . import utils
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger()
 
 
 class BaseHandler[T](ABC):

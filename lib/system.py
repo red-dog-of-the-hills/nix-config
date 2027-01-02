@@ -11,7 +11,7 @@ from .inputs import Input, ask
 if TYPE_CHECKING:
     from pathlib import Path
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger()
 
 
 @dataclass(frozen=True)
