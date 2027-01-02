@@ -52,9 +52,14 @@ class Input:
         return self.target != self.current
 
     def confirmed(self) -> Input:
-        if self.changed and not confirm(
-            f"Change {self.label.lower()} from "
-            f"{self.current or 'null'} to {self.target}?"
+        if self.current is None:
+            return self
+
+        if not self.changed:
+            return self
+
+        if not confirm(
+            f"Change {self.label.lower()} from {self.current} to {self.target}?"
         ):
             raise SetupError("Cancelled by user")
 

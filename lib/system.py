@@ -91,4 +91,4 @@ class SystemHandler(BaseHandler[SystemParams]):
             print(f"    wsl -d {distro} --user root exit")
             print(f"    wsl -t {distro}")
 
-        print(f"    wsl -d {distro}", distro)
+        print(f"    wsl -d {distro}")
